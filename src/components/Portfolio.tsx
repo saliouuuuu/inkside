@@ -16,7 +16,7 @@ export default function Portfolio() {
       {/* Hairline colour sits on the grid and shows only through the 2px gaps,
           hence the separate padding wrapper. */}
       <div className="mx-auto mt-12 max-w-7xl px-5 lg:px-10">
-        <div className="grid grid-cols-2 gap-[2px] bg-bone/12 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {PORTFOLIO_IMAGES.map((image, i) => (
             <figure key={`${image.src ?? 'placeholder'}-${i}`} className="group relative">
               <InkImage
@@ -24,9 +24,10 @@ export default function Portfolio() {
                 stencil={image.stencil}
                 alt={image.label}
                 ratio="aspect-[3/4]"
+                className="glass-lift"
               >
                 <figcaption
-                  className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-concrete/90 to-transparent p-3 font-mono text-[10px] leading-tight tracking-[0.06em] text-bone
+                  className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-card bg-gradient-to-t from-black/90 to-transparent p-4 font-mono text-[10px] leading-tight tracking-[0.06em] text-bone
                              opacity-70 transition-opacity duration-300
                              md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                 >

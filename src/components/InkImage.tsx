@@ -71,7 +71,7 @@ export default function InkImage({
   }, [reducedMotion, startAt, endAt]);
 
   return (
-    <div ref={frameRef} className={`relative overflow-hidden bg-concrete-hi ${ratio} ${className}`}>
+    <div ref={frameRef} className={`relative overflow-hidden rounded-card bg-concrete-hi ${ratio} ${className}`}>
       {src ? (
         <img
           ref={photoRef}
@@ -80,7 +80,7 @@ export default function InkImage({
           loading="lazy"
           decoding="async"
           onLoad={refreshScroll}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="mono absolute inset-0 h-full w-full object-cover"
           style={{ opacity: 0 }}
         />
       ) : (

@@ -98,7 +98,7 @@ export default function Hero() {
               ref={photoRef}
               src={HERO_IMAGE}
               alt=""
-              className="absolute inset-0 h-full w-full object-cover"
+              className="mono absolute inset-0 h-full w-full object-cover"
               style={{ opacity: 0 }}
             />
             {HERO_STENCIL && (
@@ -106,7 +106,7 @@ export default function Hero() {
                 ref={stencilRef}
                 src={HERO_STENCIL}
                 alt=""
-                className="stencil-wipe absolute inset-0 h-full w-full object-cover opacity-70"
+                className="mono stencil-wipe absolute inset-0 h-full w-full object-cover opacity-70"
               />
             )}
           </>
@@ -123,7 +123,7 @@ export default function Hero() {
         className="absolute inset-0 z-10"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(18,16,9,0.88) 0%, rgba(18,16,9,0.62) 34%, rgba(18,16,9,0.68) 62%, rgba(18,16,9,0.95) 100%)',
+            'linear-gradient(to bottom, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.6) 34%, rgba(5,5,5,0.68) 62%, rgba(5,5,5,0.97) 100%)',
         }}
       />
       <div
@@ -131,7 +131,7 @@ export default function Hero() {
         className="absolute inset-0 z-10"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 45%, rgba(18,16,9,0) 20%, rgba(18,16,9,0.55) 70%, rgba(18,16,9,0.9) 100%)',
+            'radial-gradient(ellipse at 50% 45%, rgba(5,5,5,0) 20%, rgba(5,5,5,0.55) 70%, rgba(5,5,5,0.92) 100%)',
         }}
       />
 
@@ -159,7 +159,7 @@ export default function Hero() {
             </ul>
             <a
               href={STUDIO.phoneHref}
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-bronze md:hidden"
+              className="glass rounded-pill px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-bronze md:hidden"
             >
               Chiama
             </a>
@@ -205,7 +205,7 @@ export default function Hero() {
               style={{
                 transform: 'rotate(-9deg)',
                 filter:
-                  'contrast(1.08) drop-shadow(0 0 38px rgba(201,151,79,0.26)) drop-shadow(0 26px 48px rgba(0,0,0,0.92))',
+                  'grayscale(1) contrast(1.1) drop-shadow(0 0 38px rgba(201,151,79,0.26)) drop-shadow(0 26px 48px rgba(0,0,0,0.92))',
               }}
             />
           )}
@@ -218,13 +218,13 @@ export default function Hero() {
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <a
               href={STUDIO.phoneHref}
-              className="bg-bone px-6 py-3 text-sm tracking-wide text-concrete transition-colors hover:bg-bronze"
+              className="rounded-pill bg-bone px-7 py-3.5 text-sm tracking-wide text-concrete transition-all duration-300 hover:-translate-y-0.5 hover:bg-bronze hover:shadow-[0_16px_36px_-12px_rgba(201,151,79,0.55)]"
             >
               Chiama lo studio
             </a>
             <a
               href="#portfolio"
-              className="border border-bone/40 px-6 py-3 text-sm tracking-wide text-bone transition-colors hover:border-bronze hover:text-bronze"
+              className="glass glass-lift rounded-pill px-7 py-3.5 text-sm tracking-wide text-bone"
             >
               Guarda i lavori
             </a>

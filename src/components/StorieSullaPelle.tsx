@@ -120,7 +120,7 @@ function StoryBlock({ stop, index, total }: { stop: StoryStop; index: number; to
 
   return (
     <div ref={ref} className="fade-up relative">
-      <div ref={frameRef} className="relative aspect-[4/3] w-full overflow-hidden bg-concrete-hi">
+      <div ref={frameRef} className="relative aspect-[4/3] w-full overflow-hidden rounded-card bg-concrete-hi">
         {ARM_STORY_IMAGE ? (
           <>
             <img
@@ -128,7 +128,7 @@ function StoryBlock({ stop, index, total }: { stop: StoryStop; index: number; to
               src={ARM_STORY_IMAGE}
               alt=""
               aria-hidden="true"
-              className="absolute max-w-none"
+              className="mono absolute max-w-none"
               style={{ ...crop, height: 'auto', opacity: 0 }}
             />
             {ARM_STORY_STENCIL && (
@@ -137,7 +137,7 @@ function StoryBlock({ stop, index, total }: { stop: StoryStop; index: number; to
                 src={ARM_STORY_STENCIL}
                 alt=""
                 aria-hidden="true"
-                className="stencil-wipe absolute max-w-none"
+                className="mono stencil-wipe absolute max-w-none"
                 style={{ ...crop, height: 'auto' }}
               />
             )}
@@ -147,7 +147,7 @@ function StoryBlock({ stop, index, total }: { stop: StoryStop; index: number; to
         )}
       </div>
 
-      <div className="glass -mt-8 mx-3 rounded-sm p-6">
+      <div className="glass relative -mt-10 mx-3 rounded-card p-6">
         <p className="font-mono text-xs uppercase tracking-[0.1em] text-bronze">
           <span className="mr-3 text-muted">
             {String(index + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
@@ -333,7 +333,7 @@ function ScrubbedStory() {
               src={ARM_STORY_IMAGE}
               alt=""
               aria-hidden="true"
-              className="block w-full"
+              className="mono block w-full"
               style={{ opacity: 0 }}
             />
             {ARM_STORY_STENCIL && (
@@ -342,7 +342,7 @@ function ScrubbedStory() {
                 src={ARM_STORY_STENCIL}
                 alt=""
                 aria-hidden="true"
-                className="stencil-wipe absolute inset-0 h-full w-full"
+                className="mono stencil-wipe absolute inset-0 h-full w-full"
               />
             )}
           </div>
@@ -356,7 +356,7 @@ function ScrubbedStory() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse at 50% 50%, rgba(18,16,9,0) 30%, rgba(18,16,9,0.55) 72%, rgba(18,16,9,0.92) 100%)',
+              'radial-gradient(ellipse at 50% 50%, rgba(5,5,5,0) 30%, rgba(5,5,5,0.55) 72%, rgba(5,5,5,0.95) 100%)',
           }}
         />
 
@@ -377,7 +377,7 @@ function ScrubbedStory() {
                 ref={(el) => {
                   captionsRef.current[i] = el;
                 }}
-                className="glass absolute bottom-0 left-0 w-full rounded-sm p-7 sm:p-8"
+                className="glass absolute bottom-0 left-0 w-full rounded-card p-7 sm:p-8"
               >
                 <p className="font-mono text-xs uppercase tracking-[0.1em] text-bronze">
                   {stop.anatomicalLabel}

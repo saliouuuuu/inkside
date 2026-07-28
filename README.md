@@ -13,9 +13,14 @@ npm run typecheck  # types only
 
 ## The register
 
-Dark concrete throughout, warm bone type, bronze accent. Display face is
+Near-black throughout, warm bone type, bronze accent. Display face is
 **Bodoni Moda** at very large sizes; body is **Inter**; meta, labels and
 captions are **IBM Plex Mono**.
+
+The ground is not flat black: three slow warm blooms drift behind everything
+(`.aurora`) with film grain over them (`.grain`), so the page has a light that
+moves. All photography is desaturated (`.mono`) so the imagery and the black
+read as one piece. Copy sits on rounded glass panes that lift on hover.
 
 Two ideas carry the page:
 
@@ -24,22 +29,19 @@ Two ideas carry the page:
   fills in underneath and the lines lift away. Headlines get the same treatment
   horizontally, laid down left to right behind a soft leading edge rather than
   faded up.
-- **Equipment on the type.** Cut-outs of the studio's own machine and drawing
-  hand lie across the headlines, lit and shadowed so they read as objects
-  resting on the words rather than stickers.
-
-Text sits on glass panes — blurred, gradient-lit, with a specular top edge and
-a long shadow — so the copy has depth against the wall instead of floating flat
-on it.
+- **Equipment on the type.** The studio's own machine lies across the hero
+  headline and stands in front of the wordmark on the statement screen, lit and
+  shadowed so it reads as an object on the page rather than a sticker.
 
 ## Page order
 
-Hero → Filosofia → Storie sulla pelle → Portfolio → Servizi → Recensioni →
-Contatti/Footer.
+Hero → Filosofia → Statement → Storie sulla pelle → Portfolio → Servizi →
+Recensioni → Contatti/Footer.
 
 | Section | Mechanic |
 | --- | --- |
 | **Hero** | Full-bleed photograph inked in on load, enormous headline laid down line by line, machine cut-out across the type with a pointer parallax. |
+| **Statement** | A held beat on its own gradient: the wordmark ghosted across the full width with the machine standing in front of it, the two moving at different rates as the panel passes. |
 | **Storie sulla pelle** | A `position: sticky` panel holds one arm photo while a GSAP timeline, scrubbed to scroll progress, pans and zooms a camera down the arm, holding on each tattoo. The arm inks in from its stencil as the sequence opens. |
 | **Portfolio** | Grid where every card runs its own stencil-to-ink pass as it crosses the viewport. |
 
@@ -51,7 +53,7 @@ All scroll-driven work runs off **one** shared listener and **one** RAF
 ```bash
 pip install pillow numpy rembg onnxruntime
 
-python3 tools/make-concrete.py   # the tileable concrete surface
+python3 tools/make-concrete.py   # the tileable grain used by .grain
 python3 tools/make-cutouts.py    # equipment cut-outs from assets-source
 python3 tools/make-stencils.py   # a *-stencil.png for every *.jpg in public/media
 ```
@@ -81,10 +83,11 @@ Still outstanding:
    which would set third-party cookies. The "Apri in Google Maps" link works.
 5. **Favicon** — none yet; the site currently 404s `/favicon.ico`.
 
-Two cut-outs shipped, both from the studio's own photographs: the machine and
-the drawing hand. Crops of the gloved hands and the needle tip came back muddy —
-black nitrile against a dark studio wall has almost no edge to cut on — and are
-not shipped rather than shipped soft.
+The machine cut-out comes from the bench photograph shot on a seamless
+backdrop, which cuts cleanly. Crops taken from the studio photographs — gloved
+hands, needle tip, the drawing hand — came back muddy or had to be positioned so
+carefully around the type that they were doing more harm than good, and are not
+used.
 
 `assets-source/IMG_2696.jpeg` (ink in water) is unused. It arrived alongside a
 file named `roboneo_image_with_aigc.mp4`, which suggests it is AI-generated;
@@ -93,9 +96,10 @@ is filed but not wired up.
 
 ## Motion and accessibility
 
-`prefers-reduced-motion: reduce` disables every mechanic: photographs render
-fully with no stencil pass, headlines are fully laid down, and the story section
-falls back to static stacked blocks. Below 768px the story section uses the same
+`prefers-reduced-motion: reduce` disables every mechanic: the background blooms
+stop drifting, glass panes stop lifting, photographs render fully with no
+stencil pass, headlines are fully laid down, and the story section falls back to
+static stacked blocks. Below 768px the story section uses the same
 stacked fallback, since a pinned camera cannot pan meaningfully in a short
 viewport.
 

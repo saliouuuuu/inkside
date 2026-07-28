@@ -16,13 +16,17 @@ export default {
         display: ['clamp(2.6rem, 8.5vw, 7.5rem)', { lineHeight: '0.92', letterSpacing: '-0.015em' }],
       },
       colors: {
-        // Dark concrete register — do not add colours outside this set.
-        concrete: '#121009',
-        'concrete-hi': '#1C1912',
+        // Near-black register — do not add colours outside this set.
+        concrete: '#050505',
+        'concrete-hi': '#0E0D0B',
         bone: '#F3EEE4',
         bronze: '#C9974F',
         'bronze-soft': '#B98F5F',
-        muted: '#948A76',
+        muted: '#8E8677',
+      },
+      borderRadius: {
+        card: '1.25rem',
+        pill: '999px',
       },
       borderColor: {
         hairline: 'rgba(243, 238, 228, 0.12)',

@@ -6,7 +6,6 @@ import {
   STUDIO,
   STUDIO_IMAGE,
   STUDIO_IMAGE_STENCIL,
-  TOOL_STYLUS,
 } from '../assets';
 import { useRevealOnScroll } from '../lib/hooks';
 
@@ -75,32 +74,12 @@ export function Filosofia() {
             Cosa c'è dietro al prezzo di un tatuaggio.
           </SectionHeading>
 
-          {/* The drawing hand, at the headline — this section is about the hours
-              of drawing that happen before the machine is switched on, so the
-              stylus belongs with the words. Positioned against the heading
-              block rather than the section so it lands past the end of the last
-              line: anchored to the section it sat squarely on "prezzo", and a
-              buried word is worse than no overlap. */}
-          {TOOL_STYLUS && (
-            <img
-              src={TOOL_STYLUS}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="pointer-events-none absolute -right-[2%] top-[34%] hidden w-[32%] max-w-[360px] lg:block"
-              style={{
-                transform: 'rotate(6deg)',
-                filter:
-                  'drop-shadow(0 0 30px rgba(201,151,79,0.22)) drop-shadow(0 20px 38px rgba(0,0,0,0.85))',
-              }}
-            />
-          )}
         </div>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <dl className="flex flex-col gap-6">
             {FILOSOFIA.map((item) => (
-              <div key={item.label} className="glass rounded-sm p-7 sm:p-9">
+              <div key={item.label} className="glass glass-lift rounded-card p-7 sm:p-9">
                 <dt className="font-mono text-xs uppercase tracking-[0.14em] text-bronze">
                   {item.label}
                 </dt>
@@ -144,7 +123,7 @@ export function Servizi() {
 
         <SectionHeading width="max-w-[16ch]">Quello su cui lavoriamo.</SectionHeading>
 
-        <ul className="glass mt-12 rounded-sm px-7 sm:px-10">
+        <ul className="glass glass-lift mt-12 rounded-card px-7 sm:px-10">
           {SERVIZI.map((servizio, i) => (
             <li
               key={servizio}
@@ -172,7 +151,7 @@ export function Recensioni() {
       <div ref={ref} className="fade-up mx-auto max-w-4xl px-5 text-center lg:px-10">
         <Eyebrow as="h2">Recensioni</Eyebrow>
 
-        <div className="glass glass-bronze mt-10 rounded-sm px-6 py-14 sm:px-12 sm:py-16">
+        <div className="glass glass-bronze glass-lift mt-10 rounded-card px-6 py-14 sm:px-12 sm:py-16">
           <p className="font-serif-i text-display leading-none text-bone">{STUDIO.rating}</p>
           <p className="mt-5 font-mono text-xs tracking-[0.12em] text-muted">
             {STUDIO.reviewsLong}
@@ -210,7 +189,7 @@ export function Contatti() {
 
         <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <address className="not-italic">
-            <dl className="glass rounded-sm px-7 sm:px-9">
+            <dl className="glass glass-lift rounded-card px-7 sm:px-9">
               <div className="border-b border-hairline py-6">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                   Indirizzo
@@ -246,7 +225,7 @@ export function Contatti() {
 
             <a
               href={STUDIO.phoneHref}
-              className="mt-9 inline-block bg-bone px-6 py-3 text-sm tracking-wide text-concrete transition-colors hover:bg-bronze"
+              className="mt-9 inline-block rounded-pill bg-bone px-7 py-3.5 text-sm tracking-wide text-concrete transition-all duration-300 hover:-translate-y-0.5 hover:bg-bronze hover:shadow-[0_16px_36px_-12px_rgba(201,151,79,0.55)]"
             >
               Chiama lo studio
             </a>
@@ -255,7 +234,7 @@ export function Contatti() {
           {/* Map placeholder: an embedded Google map sets third-party cookies,
               so which embed (or static image) ships is the studio's call. */}
           <div>
-            <div className="glass flex aspect-[4/3] w-full items-center justify-center rounded-sm">
+            <div className="glass glass-lift flex aspect-[4/3] w-full items-center justify-center rounded-card">
               <span className="px-6 text-center font-mono text-[10px] tracking-[0.08em] text-muted">
                 MAPPA DA INSERIRE — vedi asset reali
               </span>
