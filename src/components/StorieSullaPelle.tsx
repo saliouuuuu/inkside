@@ -1,15 +1,18 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SectionHeading } from './Sections';
 import {
   ARM_STORY_ASPECT,
   ARM_STORY_IMAGE,
   ARM_STORY_OVERSCAN,
+  ARM_STORY_STENCIL,
   ARM_STORY_STOPS,
   PLACEHOLDER_NOTE,
   type Focus,
   type StoryStop,
 } from '../assets';
+import { subscribe } from '../lib/scroll';
 import { useIsDesktopWidth, usePrefersReducedMotion, useRevealOnScroll } from '../lib/hooks';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,11 +29,11 @@ type Cam = { x: number; y: number; scale: number };
  * then clamps the result so an image edge can never travel inside the frame.
  * Read live from the DOM on every tick, so resizing mid-scroll stays correct.
  */
-function applyCamera(panel: HTMLElement, img: HTMLElement, cam: Cam) {
+function applyCamera(panel: HTMLElement, camera: HTMLElement, cam: Cam) {
   const pw = panel.clientWidth;
   const ph = panel.clientHeight;
-  const ow = img.offsetWidth;
-  const oh = img.offsetHeight;
+  const ow = camera.offsetWidth;
+  const oh = camera.offsetHeight;
   if (!pw || !ph || !ow || !oh) return;
 
   const sw = ow * cam.scale;
@@ -44,13 +47,13 @@ function applyCamera(panel: HTMLElement, img: HTMLElement, cam: Cam) {
   const tx = clamp(pw / 2 - cam.x * sw, sw, pw);
   const ty = clamp(ph / 2 - cam.y * sh, sh, ph);
 
-  img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${cam.scale})`;
+  camera.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${cam.scale})`;
 }
 
-function Placeholder({ className = '' }: { className?: string }) {
+function Placeholder() {
   return (
-    <div className={`flex h-full w-full items-center justify-center bg-dark-bg ${className}`}>
-      <span className="font-mono text-[10px] tracking-[0.08em] text-dark-muted px-4 text-center">
+    <div className="flex h-full w-full items-center justify-center bg-concrete-hi">
+      <span className="px-4 text-center font-mono text-[10px] tracking-[0.08em] text-muted">
         {PLACEHOLDER_NOTE}
       </span>
     </div>
@@ -88,34 +91,72 @@ function staticCrop({ x, y, scale }: Focus) {
 
 function StoryBlock({ stop, index, total }: { stop: StoryStop; index: number; total: number }) {
   const ref = useRevealOnScroll<HTMLDivElement>();
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const photoRef = useRef<HTMLImageElement | null>(null);
+  const lineRef = useRef<HTMLImageElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
   const crop = staticCrop(stop.focus);
 
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    if (reducedMotion) {
+      if (photoRef.current) photoRef.current.style.opacity = '1';
+      if (lineRef.current) lineRef.current.style.opacity = '0';
+      return;
+    }
+
+    return subscribe(frame, (p) => {
+      const line = lineRef.current;
+      const photo = photoRef.current;
+      if (line) {
+        line.style.setProperty('--wipe-p', `${Math.min(1, p / 0.55) * 100}%`);
+        line.style.opacity = String(1 - Math.max(0, Math.min(1, (p - 0.62) / 0.38)));
+      }
+      if (photo) photo.style.opacity = String(Math.max(0, Math.min(1, (p - 0.45) / 0.55)));
+    });
+  }, [reducedMotion]);
+
   return (
-    <div ref={ref} className="fade-up border-t border-dark-line/25 pt-8">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-dark-bg">
+    <div ref={ref} className="fade-up relative">
+      <div ref={frameRef} className="relative aspect-[4/3] w-full overflow-hidden bg-concrete-hi">
         {ARM_STORY_IMAGE ? (
-          <img
-            src={ARM_STORY_IMAGE}
-            alt=""
-            aria-hidden="true"
-            className="absolute max-w-none"
-            style={{ ...crop, height: 'auto' }}
-          />
+          <>
+            <img
+              ref={photoRef}
+              src={ARM_STORY_IMAGE}
+              alt=""
+              aria-hidden="true"
+              className="absolute max-w-none"
+              style={{ ...crop, height: 'auto', opacity: 0 }}
+            />
+            {ARM_STORY_STENCIL && (
+              <img
+                ref={lineRef}
+                src={ARM_STORY_STENCIL}
+                alt=""
+                aria-hidden="true"
+                className="stencil-wipe absolute max-w-none"
+                style={{ ...crop, height: 'auto' }}
+              />
+            )}
+          </>
         ) : (
           <Placeholder />
         )}
       </div>
 
-      <div className="mt-4">
-        <p className="font-mono text-xs uppercase tracking-[0.1em] text-dark-line">
-          <span className="mr-3 text-dark-muted">
+      <div className="glass -mt-8 mx-3 rounded-sm p-6">
+        <p className="font-mono text-xs uppercase tracking-[0.1em] text-bronze">
+          <span className="mr-3 text-muted">
             {String(index + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
           </span>
           {stop.anatomicalLabel}
         </p>
-        <p className="mt-2 font-serif-i text-xl leading-snug text-dark-ink">{stop.caption}</p>
+        <p className="mt-3 font-serif-i text-xl leading-snug text-bone">{stop.caption}</p>
         {stop.placeholder && (
-          <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-dark-muted">
+          <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-muted">
             {PLACEHOLDER_NOTE}
           </p>
         )}
@@ -126,10 +167,15 @@ function StoryBlock({ stop, index, total }: { stop: StoryStop; index: number; to
 
 function StaticStory() {
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-24 pt-4">
-      <div className="flex flex-col gap-14">
+    <div className="mx-auto max-w-2xl px-5 pb-24 pt-6">
+      <div className="flex flex-col gap-16">
         {ARM_STORY_STOPS.map((stop, i) => (
-          <StoryBlock key={stop.anatomicalLabel} stop={stop} index={i} total={ARM_STORY_STOPS.length} />
+          <StoryBlock
+            key={stop.anatomicalLabel}
+            stop={stop}
+            index={i}
+            total={ARM_STORY_STOPS.length}
+          />
         ))}
       </div>
     </div>
@@ -143,15 +189,17 @@ function StaticStory() {
 function ScrubbedStory() {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const imgRef = useRef<HTMLImageElement | null>(null);
+  const cameraRef = useRef<HTMLDivElement | null>(null);
+  const photoRef = useRef<HTMLImageElement | null>(null);
+  const lineRef = useRef<HTMLImageElement | null>(null);
   const captionsRef = useRef<(HTMLDivElement | null)[]>([]);
   const progressRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const panel = panelRef.current;
-    const img = imgRef.current;
-    if (!wrapper || !panel || !img) return;
+    const camera = cameraRef.current;
+    if (!wrapper || !panel || !camera) return;
 
     const ctx = gsap.context(() => {
       const stops = ARM_STORY_STOPS;
@@ -162,10 +210,23 @@ function ScrubbedStory() {
         // establishing shot and settles into the first tattoo.
         scale: stops[0].focus.scale * 0.9,
       };
+      // The stencil-to-ink pass, scrubbed alongside the camera: the arm is
+      // drawn in line first, then the photograph fills underneath it.
+      const ink = { wipe: 0, fill: 0, lift: 0 };
 
       const captions = captionsRef.current.filter(Boolean) as HTMLDivElement[];
       gsap.set(captions, { opacity: 0, y: 14 });
       gsap.set(progressRef.current, { scaleY: 0, transformOrigin: '50% 0%' });
+
+      const applyInk = () => {
+        const line = lineRef.current;
+        const photo = photoRef.current;
+        if (line) {
+          line.style.setProperty('--wipe-p', `${(ink.wipe * 100).toFixed(1)}%`);
+          line.style.opacity = String(1 - ink.lift);
+        }
+        if (photo) photo.style.opacity = String(ink.fill);
+      };
 
       const timeline = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
@@ -176,12 +237,20 @@ function ScrubbedStory() {
           scrub: true,
           invalidateOnRefresh: true,
         },
-        onUpdate: () => applyCamera(panel, img, cam),
+        onUpdate: () => {
+          applyCamera(panel, camera, cam);
+          applyInk();
+        },
       });
+
+      // The opening: line laid down, then filled, before the camera moves off.
+      timeline.to(ink, { wipe: 1, duration: MOVE * 0.55, ease: 'none' }, 0);
+      timeline.to(ink, { fill: 1, duration: MOVE * 0.5, ease: 'power1.out' }, MOVE * 0.3);
+      timeline.to(ink, { lift: 1, duration: MOVE * 0.35, ease: 'power1.in' }, MOVE * 0.6);
 
       stops.forEach((stop, i) => {
         timeline.addLabel(`stop-${i}`);
-        timeline.to(cam, { ...stop.focus, duration: MOVE });
+        timeline.to(cam, { ...stop.focus, duration: MOVE }, i === 0 ? MOVE * 0.35 : '>');
 
         const holdStart = timeline.duration();
 
@@ -213,21 +282,23 @@ function ScrubbedStory() {
         }
       });
 
-      applyCamera(panel, img, cam);
+      applyCamera(panel, camera, cam);
+      applyInk();
 
-      const onResize = () => applyCamera(panel, img, cam);
-      // `height: auto` means the element has no measurable height until the
-      // photo decodes, so the first framing has to wait for the load event.
+      const onResize = () => applyCamera(panel, camera, cam);
+      // The camera has no measurable height until the photo decodes, so the
+      // first framing has to wait for the load event.
       const onLoad = () => {
-        applyCamera(panel, img, cam);
+        applyCamera(panel, camera, cam);
         ScrollTrigger.refresh();
       };
 
-      if (!img.complete) img.addEventListener('load', onLoad);
+      const photo = photoRef.current;
+      if (photo && !photo.complete) photo.addEventListener('load', onLoad);
       window.addEventListener('resize', onResize);
 
       return () => {
-        img.removeEventListener('load', onLoad);
+        photo?.removeEventListener('load', onLoad);
         window.removeEventListener('resize', onResize);
       };
     }, wrapper);
@@ -239,23 +310,42 @@ function ScrubbedStory() {
     <div
       ref={wrapperRef}
       className="relative"
-      style={{ height: `${(ARM_STORY_STOPS.length + 1) * 100}vh` }}
+      // Was (stops + 1) * 100vh, which alone accounted for 4500px of a 11500px
+      // page and made the section feel like it would never end. 60vh per stop
+      // is roughly half a screen of scroll per tattoo — still enough for the
+      // move and the hold to read at scrub speed, without the section becoming
+      // the whole site.
+      style={{ height: `${ARM_STORY_STOPS.length * 60 + 25}vh` }}
     >
       <div ref={panelRef} className="sticky top-0 h-screen overflow-hidden">
         {ARM_STORY_IMAGE ? (
-          <img
-            ref={imgRef}
-            src={ARM_STORY_IMAGE}
-            alt=""
-            aria-hidden="true"
-            className="absolute left-0 top-0 max-w-none"
+          <div
+            ref={cameraRef}
+            className="absolute left-0 top-0"
             style={{
               width: `${ARM_STORY_OVERSCAN * 100}%`,
-              height: 'auto',
               transformOrigin: '0 0',
               willChange: 'transform',
             }}
-          />
+          >
+            <img
+              ref={photoRef}
+              src={ARM_STORY_IMAGE}
+              alt=""
+              aria-hidden="true"
+              className="block w-full"
+              style={{ opacity: 0 }}
+            />
+            {ARM_STORY_STENCIL && (
+              <img
+                ref={lineRef}
+                src={ARM_STORY_STENCIL}
+                alt=""
+                aria-hidden="true"
+                className="stencil-wipe absolute inset-0 h-full w-full"
+              />
+            )}
+          </div>
         ) : (
           <Placeholder />
         )}
@@ -270,33 +360,33 @@ function ScrubbedStory() {
           }}
         />
 
-        {/* Progress line — the paper sections' ink rule, inverted for the dark. */}
+        {/* Progress line — the same ink rule the paper sections use. */}
         <div
           aria-hidden="true"
-          className="absolute left-6 top-1/2 h-[38vh] w-px -translate-y-1/2 bg-dark-line/20 lg:left-10"
+          className="absolute left-6 top-1/2 h-[38vh] w-px -translate-y-1/2 bg-bronze/20 lg:left-10"
         >
-          <div ref={progressRef} className="h-full w-full bg-dark-line" />
+          <div ref={progressRef} className="h-full w-full bg-bronze" />
         </div>
 
         {/* Captions — stacked, only one visible at a time. */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 px-14 pb-16 lg:px-20 lg:pb-20">
-          <div className="relative min-h-[9rem] max-w-[36ch]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-14 pb-14 lg:px-20 lg:pb-16">
+          <div className="relative min-h-[12rem] max-w-[42ch]">
             {ARM_STORY_STOPS.map((stop, i) => (
               <div
                 key={stop.anatomicalLabel}
                 ref={(el) => {
                   captionsRef.current[i] = el;
                 }}
-                className="absolute bottom-0 left-0"
+                className="glass absolute bottom-0 left-0 w-full rounded-sm p-7 sm:p-8"
               >
-                <p className="font-mono text-xs uppercase tracking-[0.1em] text-dark-line">
+                <p className="font-mono text-xs uppercase tracking-[0.1em] text-bronze">
                   {stop.anatomicalLabel}
                 </p>
-                <p className="mt-2 max-w-[36ch] font-serif-i text-xl leading-snug text-dark-ink sm:text-2xl">
+                <p className="mt-3 font-serif-i text-xl leading-snug text-bone sm:text-2xl">
                   {stop.caption}
                 </p>
                 {stop.placeholder && (
-                  <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-dark-muted">
+                  <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-muted">
                     {PLACEHOLDER_NOTE}
                   </p>
                 )}
@@ -306,8 +396,8 @@ function ScrubbedStory() {
         </div>
       </div>
 
-      {/* The captions above are decorative duplicates of this list for AT: the
-          scrubbed versions are animated and overlap, this one reads in order. */}
+      {/* The captions above are animated and overlap; this ordered copy is what
+          assistive tech reads. */}
       <div className="sr-only">
         {ARM_STORY_STOPS.map((stop) => (
           <p key={stop.anatomicalLabel}>
@@ -329,27 +419,15 @@ export default function StorieSullaPelle() {
   const scrubbed = isDesktop && !reducedMotion;
 
   return (
-    <section id="storie" className="on-dark relative bg-dark-bg">
-      {/* Bleed strips: the paper→dark→paper change happens across a 20vh
-          gradient on each side, so the mood shift reads as a crossfade of the
-          page surface rather than a hard edge between two sections. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-[20vh] h-[20vh] bg-gradient-to-b from-paper to-dark-bg"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-[20vh] h-[20vh] bg-gradient-to-b from-dark-bg to-paper"
-      />
-
-      <div ref={headingRef} className="fade-up mx-auto max-w-6xl px-5 pt-24 lg:px-10">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-dark-line">
+    <section id="storie" className="relative">
+      <div ref={headingRef} className="fade-up mx-auto max-w-7xl px-5 pt-20 lg:px-10 lg:pt-28">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-bronze">
           Storie sulla pelle
         </p>
-        <h2 className="mt-4 max-w-[22ch] font-serif-i text-3xl leading-tight text-dark-ink sm:text-4xl md:text-5xl">
+        <SectionHeading width="max-w-[22ch]">
           Un braccio, quattro storie, un ordine che non si sceglie.
-        </h2>
-        <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-dark-muted">
+        </SectionHeading>
+        <p className="mt-6 max-w-[52ch] text-sm leading-relaxed text-muted">
           Scorri: la macchina fotografica scende lungo il braccio e si ferma su
           ogni pezzo, uno alla volta.
         </p>

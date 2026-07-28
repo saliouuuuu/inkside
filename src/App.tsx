@@ -5,7 +5,7 @@ import { Contatti, Filosofia, Recensioni, Servizi } from './components/Sections'
 
 export default function App() {
   return (
-    <main className="min-h-screen bg-paper">
+    <main id="top" className="min-h-screen">
       <Hero />
       <Filosofia />
       <StorieSullaPelle />

@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Work+Sans:wght@300;400;500;600&display=swap');
-* { font-family: 'Work Sans', sans-serif; }
-.font-serif-i { font-family: 'Newsreader', serif; font-style: italic; }
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap');
+* { font-family: 'Inter', sans-serif; }
+.font-serif-i { font-family: 'Bodoni Moda', serif; font-style: italic; }
 .font-mono { font-family: 'IBM Plex Mono', monospace; }
 /* `font-serif` and `font-mono` are also Tailwind utilities; their families are
    set in tailwind.config.js so the utility and the rule above agree. */
@@ -10,79 +10,143 @@
 @tailwind utilities;
 
 :root {
-  --paper: #F3EEE4;
-  --paper-dim: #EAE3D3;
-  --ink: #16140F;
-  --line: #8B5E34;
-  --line-soft: #B98F5F;
-  --muted: #6B675C;
-  --hairline: #D9D2C2;
-
-  --dark-bg: #121009;
-  --dark-ink: #F3EEE4;
-  --dark-line: #C9974F;
-  --dark-muted: #948A76;
+  --concrete: #121009;
+  --concrete-hi: #1C1912;
+  --bone: #F3EEE4;
+  --bronze: #C9974F;
+  --bronze-soft: #B98F5F;
+  --muted: #948A76;
+  --hairline: rgba(243, 238, 228, 0.12);
 }
 
 html {
+  background-color: var(--concrete);
   scroll-behavior: smooth;
-  /* The page background is what crossfades between paper and the dark
-     storytelling section; sections themselves stay transparent so the
-     transition reads as one continuous surface rather than a hard cut. */
-  background-color: var(--paper);
-  transition: background-color 700ms ease;
 }
 
 body {
-  background-color: transparent;
-  color: var(--ink);
+  color: var(--bone);
   -webkit-font-smoothing: antialiased;
+  background-color: var(--concrete);
+  /* The surface itself: a seamless procedural concrete tile over the base
+     colour. Fixed attachment so the wall stays put and the content moves
+     across it, rather than the texture sliding with every section. */
+  background-image: url('/media/concrete.png');
+  background-size: 420px 420px;
+  background-repeat: repeat;
+  background-attachment: fixed;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  body { background-attachment: scroll; }
 }
 
-/* ---- Focus states (quality floor: every interactive element) ---- */
+/* ---- Focus states ---- */
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--line);
+  outline: 2px solid var(--bronze);
   outline-offset: 3px;
   border-radius: 1px;
 }
 
-.on-dark a:focus-visible,
-.on-dark button:focus-visible {
-  outline-color: var(--dark-line);
+/* ---- Glass ----
+   A pane of lit glass sitting off the concrete, not a flat tinted box. Three
+   things do the work together and none of them is optional: the gradient fill
+   gives the pane a lit edge and a shaded one; the inset hairline along the top
+   is the specular catch that sells it as a surface; and the long, soft drop
+   shadow is what lifts it off the wall. Backdrop blur alone reads as fog. */
+.glass {
+  background-image: linear-gradient(
+    158deg,
+    rgba(243, 238, 228, 0.085) 0%,
+    rgba(243, 238, 228, 0.045) 38%,
+    rgba(243, 238, 228, 0.022) 100%
+  );
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(243, 238, 228, 0.13);
+  box-shadow:
+    inset 0 1px 0 0 rgba(243, 238, 228, 0.18),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 34px 70px -24px rgba(0, 0, 0, 0.9),
+    0 10px 24px -14px rgba(0, 0, 0, 0.7);
 }
 
-/* ---- Hero load animation ---- */
-@keyframes heroReveal {
-  0%   { opacity: 0; transform: translateY(24px); filter: blur(10px); }
-  100% { opacity: 1; transform: translateY(0);    filter: blur(0); }
+/* Browsers without backdrop-filter get a solid raised panel rather than a
+   washed-out transparent one that would leave the text unreadable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background-color: rgba(28, 25, 18, 0.92); }
 }
 
-.hero-anim {
-  opacity: 0;
-  animation-fill-mode: forwards;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+.glass-bronze {
+  border-color: rgba(201, 151, 79, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(201, 151, 79, 0.24),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 34px 70px -24px rgba(0, 0, 0, 0.9),
+    0 10px 24px -14px rgba(0, 0, 0, 0.7);
 }
 
-.hero-reveal {
-  animation-name: heroReveal;
-  animation-duration: 1s;
+/* ---- Type inked in line by line ----
+   Each line is wiped in from the left behind a soft leading edge, the way a
+   line is laid down rather than faded up. `--ink-p` is driven per element. */
+.ink-line {
+  --ink-p: 0%;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 var(--ink-p),
+    rgba(0, 0, 0, 0.35) calc(var(--ink-p) + 3%),
+    transparent calc(var(--ink-p) + 9%)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 var(--ink-p),
+    rgba(0, 0, 0, 0.35) calc(var(--ink-p) + 3%),
+    transparent calc(var(--ink-p) + 9%)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* ---- Stencil wipe on photographs ----
+   Top to bottom, matching how a stencil is pressed and then worked down. */
+.stencil-wipe {
+  --wipe-p: 0%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 var(--wipe-p),
+    rgba(0, 0, 0, 0.4) calc(var(--wipe-p) + 4%),
+    transparent calc(var(--wipe-p) + 12%)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 var(--wipe-p),
+    rgba(0, 0, 0, 0.4) calc(var(--wipe-p) + 4%),
+    transparent calc(var(--wipe-p) + 12%)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-anim { animation: none; opacity: 1; }
+  .ink-line,
+  .stencil-wipe {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
-/* ---- Shared scroll-triggered fade (static sections + mobile story blocks) ---- */
+/* ---- Shared scroll-in for static blocks ---- */
 .fade-up {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
-              transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fade-up.is-visible {
