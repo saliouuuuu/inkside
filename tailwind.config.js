@@ -4,23 +4,32 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Work Sans', 'sans-serif'],
-        serif: ['Newsreader', 'serif'],
+        sans: ['Inter', 'sans-serif'],
+        serif: ['Bodoni Moda', 'serif'],
         mono: ['IBM Plex Mono', 'monospace'],
       },
+      fontSize: {
+        // Display sizes for the huge statements. Each clamps between a floor
+        // that still fits a 375px screen and a ceiling that stops the type
+        // growing past readable on an ultrawide.
+        mega: ['clamp(3.4rem, 15vw, 15rem)', { lineHeight: '0.86', letterSpacing: '-0.02em' }],
+        display: ['clamp(2.6rem, 8.5vw, 7.5rem)', { lineHeight: '0.92', letterSpacing: '-0.015em' }],
+      },
       colors: {
-        // Fixed InkSide tokens — do not add colors outside this set.
-        paper: '#F3EEE4',
-        'paper-dim': '#EAE3D3',
-        ink: '#16140F',
-        line: '#8B5E34',
-        'line-soft': '#B98F5F',
-        muted: '#6B675C',
-        hairline: '#D9D2C2',
-        'dark-bg': '#121009',
-        'dark-ink': '#F3EEE4',
-        'dark-line': '#C9974F',
-        'dark-muted': '#948A76',
+        // Near-black register — do not add colours outside this set.
+        concrete: '#050505',
+        'concrete-hi': '#0E0D0B',
+        bone: '#F3EEE4',
+        bronze: '#C9974F',
+        'bronze-soft': '#B98F5F',
+        muted: '#8E8677',
+      },
+      borderRadius: {
+        card: '1.25rem',
+        pill: '999px',
+      },
+      borderColor: {
+        hairline: 'rgba(243, 238, 228, 0.12)',
       },
     },
   },

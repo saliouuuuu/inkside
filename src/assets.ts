@@ -21,6 +21,8 @@ export type StoryStop = {
 
 export type WorkImage = {
   src: string | null;
+  /** Line-art companion, generated from `src` — see tools/make-stencils.py. */
+  stencil: string | null;
   /** Short label shown on hover (desktop) / always (mobile). */
   label: string;
 };
@@ -28,23 +30,16 @@ export type WorkImage = {
 export const PLACEHOLDER_NOTE = 'FOTO/TESTO DA SOSTITUIRE — vedi asset reali';
 
 /* ------------------------------------------------------------------ *
- * 1. Hero — spotlight ink reveal
+ * 1. Hero
  * ------------------------------------------------------------------ */
 
 /**
- * HERO_BASE: the "bare skin" / before state.
- *
- * There is no before-photo in the asset drop — the archive only contains
- * finished work — so this stays null and the base layer renders as a flat
- * `--paper-dim` surface. The spotlight then reads as light finding the ink
- * underneath a blank surface, which is a legitimate look on its own; drop in
- * the real untattooed photo of the same arm in the same pose and the mechanic
- * becomes the intended before/after reveal with no code change.
+ * The full-bleed photograph behind the hero type, plus its stencil. On load the
+ * stencil is drawn in first and the photograph fills underneath it, so the page
+ * opens on the studio's own sequence: line, then ink.
  */
-export const HERO_BASE: string | null = null;
-
-/** HERO_REVEAL: the "after" state — real InkSide work (realismo, avambraccio). */
-export const HERO_REVEAL: string | null = 'media/hero-reveal.jpg';
+export const HERO_IMAGE: string | null = 'media/hero-reveal.jpg';
+export const HERO_STENCIL: string | null = 'media/hero-reveal-stencil.png';
 
 /* ------------------------------------------------------------------ *
  * 2. Storie sulla pelle — pinned scrollytelling
@@ -52,6 +47,7 @@ export const HERO_REVEAL: string | null = 'media/hero-reveal.jpg';
 
 /** One real sleeve, photographed shoulder-to-forearm, panned across on scroll. */
 export const ARM_STORY_IMAGE: string | null = 'media/story-arm.jpg';
+export const ARM_STORY_STENCIL: string | null = 'media/story-arm-stencil.png';
 
 /**
  * Camera stops down that one arm, in physical order.
@@ -114,19 +110,40 @@ export const ARM_STORY_ASPECT = 1440 / 1711;
  * Worth having Sal confirm the style naming matches how the artists describe
  * their own work.
  */
+const work = (slug: string, label: string): WorkImage => ({
+  src: `media/${slug}.jpg`,
+  stencil: `media/${slug}-stencil.png`,
+  label,
+});
+
 export const PORTFOLIO_IMAGES: WorkImage[] = [
-  { src: 'media/work-realismo-01.jpg', label: 'Realismo — avambraccio' },
-  { src: 'media/work-ornamentale-01.jpg', label: 'Ornamentale — avambraccio' },
-  { src: 'media/work-fineline-01.jpg', label: 'Fine line — colonna' },
-  { src: 'media/work-realismo-02.jpg', label: 'Realismo — avambraccio' },
-  { src: 'media/work-geometrico-01.jpg', label: 'Geometrico e fine line — avambraccio' },
-  { src: 'media/work-neotrad-01.jpg', label: 'Neo-traditional — braccio' },
-  { src: 'media/work-ornamentale-02.jpg', label: 'Ornamentale — mano' },
-  { src: 'media/work-realismo-03.jpg', label: 'Realismo — avambraccio' },
+  work('work-realismo-01', 'Realismo — avambraccio'),
+  work('work-ornamentale-01', 'Ornamentale — avambraccio'),
+  work('work-fineline-01', 'Fine line — colonna'),
+  work('work-realismo-02', 'Realismo — avambraccio'),
+  work('work-geometrico-01', 'Geometrico e fine line — avambraccio'),
+  work('work-neotrad-01', 'Neo-traditional — braccio'),
+  work('work-ornamentale-02', 'Ornamentale — mano'),
+  work('work-realismo-03', 'Realismo — avambraccio'),
 ];
+
+/* ------------------------------------------------------------------ *
+ * Equipment cut-outs — overlaid on the type
+ * ------------------------------------------------------------------ */
+
+/**
+ * Background-removed from the studio's own photographs, not sourced elsewhere.
+ * Only two survived at usable quality: the rotary machine and the drawing hand.
+ * The gloved-hands and needle-tip crops came back muddy — black nitrile against
+ * a dark studio has almost no edge to cut on — so they are not shipped rather
+ * than shipped soft.
+ */
+export const TOOL_MACHINE: string | null = 'media/tool-machine.png';
+export const TOOL_STYLUS: string | null = 'media/tool-stylus.png';
 
 /** Studio interior, used beside the filosofia copy. */
 export const STUDIO_IMAGE: string | null = 'media/studio-01.jpg';
+export const STUDIO_IMAGE_STENCIL: string | null = 'media/studio-01-stencil.png';
 
 /* ------------------------------------------------------------------ *
  * Studio facts — real, do not edit without checking the Google listing
