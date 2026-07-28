@@ -1,0 +1,28 @@
+# Configurazione Netlify.
+#
+# Questo repo è diventato un progetto Vite: la index.html nella radice è
+# l'entry di sviluppo e punta a /src/main.tsx, che il browser non sa eseguire.
+# Va quindi pubblicata la cartella dist prodotta dalla build, non la radice
+# come negli altri siti statici. Averla qui evita di doverla reimpostare a
+# mano nel pannello.
+
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# I file in assets/ hanno l'hash nel nome: cambiano nome a ogni build, quindi
+# si possono tenere in cache per un anno senza rischi.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Le foto e gli stencil hanno nomi stabili: un mese, così una foto nuova si
+# propaga in tempi ragionevoli.
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
